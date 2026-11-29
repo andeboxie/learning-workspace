@@ -192,14 +192,14 @@ pnpm --dir 'F:\project\learning-workspace\vue3_components' type-check
 
 ### Task 6：建立父工作区 Git 并完成首次提交
 
-- [ ] 6.1 初始化：
+- [√] 6.1 初始化：
 
 ```powershell
 git -C 'F:\project\learning-workspace' init
 git -C 'F:\project\learning-workspace' branch -M main
 ```
 
-- [ ] 6.2 暂存并检查：
+- [√] 6.2 暂存并检查：
 
 ```powershell
 git -C 'F:\project\learning-workspace' add README.md .gitignore docs java_components vue3_components
@@ -207,7 +207,7 @@ git -C 'F:\project\learning-workspace' status --short
 ```
 
 确认没有 node_modules、target、dist、.env 被暂存。
-- [ ] 6.3 提交：
+- [√] 6.3 提交：
 
 ```powershell
 git -C 'F:\project\learning-workspace' commit -m "chore: 建立统一学习工作区并迁移组件库"
@@ -215,7 +215,7 @@ git -C 'F:\project\learning-workspace' log -1 --oneline
 ```
 
 记录真实提交哈希。
-- [ ] 6.4 提交后检查：
+- [√] 6.4 提交后检查：
 
 ```powershell
 git -C 'F:\project\learning-workspace' status --short
@@ -225,7 +225,7 @@ git -C 'F:\project\learning-workspace' status --short
 
 ### Task 7：落地日报模板并准备当日归档
 
-- [ ] 7.1 创建 docs/templates/daily-report.md：
+- [√] 7.1 创建 docs/templates/daily-report.md：
 
 ```markdown
 # 每日学习归档
@@ -250,9 +250,9 @@ git -C 'F:\project\learning-workspace' status --short
 |---|---|---|---|
 ```
 
-- [ ] 7.2 创建 docs/daily/2026-11-29.md，复制日报模板，先填写已发生的迁移事实；
+- [√] 7.2 创建 docs/daily/2026-11-29.md，复制日报模板，先填写已发生的迁移事实；
 未执行的运行项目任务留到当天后续计划完成后填写，不预写“已完成”。
-- [ ] 7.3 当日最终完成后，再提交学习记录：
+- [√] 7.3 当日最终完成后，再提交学习记录：
 
 ```powershell
 git -C 'F:\project\learning-workspace' add docs
