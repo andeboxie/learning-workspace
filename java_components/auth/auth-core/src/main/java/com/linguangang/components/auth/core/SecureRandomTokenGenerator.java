@@ -1,6 +1,7 @@
+package com.linguangang.components.auth.core;
+
 import java.security.SecureRandom;
 import java.util.Base64;
-import com.linguangang.components.auth.core.TokenGenerator;
 
 public class SecureRandomTokenGenerator implements TokenGenerator {
     @Override

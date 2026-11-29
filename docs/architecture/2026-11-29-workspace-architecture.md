@@ -1,7 +1,7 @@
 # 工作区架构与请求链路
 
 - 日期：2026-11-29
-- 状态：目标态设计；java_project / vue3_project 待骨架计划落地后创建
+- 状态：骨架已落地——java_project / vue3_project 已创建并通过启动验证；业务链路按周计划推进
 - 依据：docs/specs/workspace/2026-11-29-learning-workspace-design.md 第 2、3 节
 
 ## 图一：工作区架构图
@@ -17,9 +17,9 @@ learning-workspace/  (唯一 Git 仓库根)
 │     └── auth 组件（迭代 1 暂停，测试基线红灯 4 Errors，按计划保留）
 ├── vue3_components/      Vue3 通用组件库（已迁入，独立构建，292 用例基线全绿）
 │
-├── java_project/         任务管理 Spring Boot 后端（待创建）
+├── java_project/         任务管理 Spring Boot 后端（已创建骨架，启动验证通过）
 │     ┆ 复用方式：Maven 依赖 java_components（按需，不复制源码）
-├── vue3_project/         任务管理 Vue3 前端（待创建）
+├── vue3_project/         任务管理 Vue3 前端（已创建骨架，启动验证通过）
 │     ┆ 复用方式：pnpm 依赖 vue3_components（按需，不复制源码）
 │
 └── docs/                 学习与规格文档（spec / plan / roadmap / daily / architecture）
@@ -68,6 +68,6 @@ HTTP JSON → Axios → 页面渲染（加载 / 空 / 失败三种行为，12-04
 |---|---|---|
 | 工作区迁移与根 Git | 已完成 | commit 3bd3d4f |
 | 组件库基线 | Java 红灯 4 Errors（已知）/ Vue 292 用例全过 | Task 5 输出 |
-| java_project | 待创建 | 骨架计划（下一计划） |
-| vue3_project | 待创建 | 骨架计划（下一计划） |
+| java_project | 已创建骨架，启动验证通过 | Started TaskApplication in 2.02s；/api/health 返回 {"status":"UP"}；嵌套 .git False |
+| vue3_project | 已创建骨架，启动验证通过 | VITE ready in 2900ms；浏览器确认默认页；嵌套 .git False |
 | 数据库 / 全链路 | 未开始 | 周计划 12-02 / 12-05 |
