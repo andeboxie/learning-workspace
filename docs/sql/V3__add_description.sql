@@ -1,0 +1,2 @@
+USE task_db;
+ALTER TABLE task ADD COLUMN description VARCHAR(500) NULL;
