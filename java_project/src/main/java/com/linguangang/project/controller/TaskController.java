@@ -1,6 +1,8 @@
 package com.linguangang.project.controller;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -26,8 +28,9 @@ public class TaskController {
     }
 
     @GetMapping("/tasks")
-    public ResponseEntity<List<Task>> findAll() {
-        return ResponseEntity.ok(taskRepository.findPage(0, 10));
+    public ResponseEntity<List<Task>> findAll(@RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(taskRepository.findPage(page, size));
     }
 
     @GetMapping("/tasks/page")
@@ -49,22 +52,22 @@ public class TaskController {
     }
 
     @PutMapping("/tasks/{id}")
-    public ResponseEntity<Void> updateTask(@PathVariable Long id, @RequestBody Task task) {
+    public ResponseEntity<Task> updateTask(@PathVariable Long id, @RequestBody Task task) {
         if (task.title() == null || task.title().isBlank() || task.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
         Task existingTask = taskRepository.findById(id);
         if (existingTask == null) {
-            throw new IllegalArgumentException("任务不存在");
+            return ResponseEntity.notFound().build();
         }
-        taskRepository.update(task);
-        return ResponseEntity.ok().build();
+        taskRepository.update(id, task);
+        return ResponseEntity.ok(taskRepository.findById(id));
     }
 
     @DeleteMapping("/tasks/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-        taskRepository.deleteById(id);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Map<String, Boolean>> deleteTask(@PathVariable Long id) {
+        boolean deleted = taskRepository.deleteById(id);
+        return ResponseEntity.ok(Collections.singletonMap("deleted", deleted));
     }
 
     @GetMapping("/tasks/{id}")

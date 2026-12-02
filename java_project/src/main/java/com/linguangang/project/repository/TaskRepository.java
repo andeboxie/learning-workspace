@@ -61,12 +61,12 @@ public class TaskRepository {
         return keyHolder.getKey().longValue();
     }
 
-    public Boolean update(Task task) {
+    public boolean update(Long id, Task task) {
         String sql = "UPDATE task SET title = ?, status = ?, description = ? WHERE id = ?";
-        return jdbcTemplate.update(sql, task.title(), task.status(), task.description(), task.id()) > 0;
+        return jdbcTemplate.update(sql, task.title(), task.status(), task.description(), id) > 0;
     }
 
-    public Boolean deleteById(Long id) {
+    public boolean deleteById(Long id) {
         String sql = "DELETE FROM task WHERE id = ?";
         return jdbcTemplate.update(sql, id) > 0;
     }
@@ -78,6 +78,6 @@ public class TaskRepository {
 
     public List<Task> findPage(int page, int size) {
         String sql = "SELECT id, user_id, title, status, created_at, updated_at, description FROM task ORDER BY created_at DESC, id DESC LIMIT ?, ?";
-        return jdbcTemplate.query(sql, TaskRepository::mapRow, page * size, size);
+        return jdbcTemplate.query(sql, TaskRepository::mapRow, (page - 1) * size, size);
     }
 }
