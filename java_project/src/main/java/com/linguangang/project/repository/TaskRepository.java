@@ -1,5 +1,6 @@
 package com.linguangang.project.repository;
 
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
@@ -21,8 +22,17 @@ public class TaskRepository {
     }
 
     public List<Task> findAll() {
-        String sql = "SELECT id, user_id, title, status, created_at, description FROM task ORDER BY created_at DESC, id DESC";
+        String sql = "SELECT id, user_id, title, status, created_at, updated_at, description FROM task ORDER BY created_at DESC, id DESC";
         return jdbcTemplate.query(sql, TaskRepository::mapRow);
+    }
+
+    public Task findById(Long id) {
+        String sql = "SELECT id, user_id, title, status, created_at, updated_at, description FROM task WHERE id = ?";
+        try {
+            return jdbcTemplate.queryForObject(sql, TaskRepository::mapRow, id);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 
     private static Task mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -32,6 +42,7 @@ public class TaskRepository {
                 rs.getString("title"),
                 rs.getInt("status"),
                 rs.getTimestamp("created_at").toLocalDateTime(),
+                rs.getTimestamp("updated_at").toLocalDateTime(),
                 rs.getString("description"));
     }
 
@@ -48,5 +59,25 @@ public class TaskRepository {
         }, keyHolder);
 
         return keyHolder.getKey().longValue();
+    }
+
+    public Boolean update(Task task) {
+        String sql = "UPDATE task SET title = ?, status = ?, description = ? WHERE id = ?";
+        return jdbcTemplate.update(sql, task.title(), task.status(), task.description(), task.id()) > 0;
+    }
+
+    public Boolean deleteById(Long id) {
+        String sql = "DELETE FROM task WHERE id = ?";
+        return jdbcTemplate.update(sql, id) > 0;
+    }
+
+    public int count() {
+        String sql = "SELECT COUNT(*) FROM task";
+        return jdbcTemplate.queryForObject(sql, Integer.class);
+    }
+
+    public List<Task> findPage(int page, int size) {
+        String sql = "SELECT id, user_id, title, status, created_at, updated_at, description FROM task ORDER BY created_at DESC, id DESC LIMIT ?, ?";
+        return jdbcTemplate.query(sql, TaskRepository::mapRow, page * size, size);
     }
 }
