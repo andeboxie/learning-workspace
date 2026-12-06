@@ -5,6 +5,7 @@ import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -38,5 +39,16 @@ public class AuthController {
                 result.token(),
                 result.sessionInfo().userId(),
                 result.sessionInfo().expireTime()));
+    }
+
+    /**
+     * 登出：拦截器已先行校验 token 有效性；成功返回 204 无内容
+     */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestHeader("Authorization") String authorization) {
+        // Bearer 前缀固定 7 字符，与 AuthInterceptor 同规则；组件层 logout 幂等
+        String token = authorization.substring(7).trim();
+        authFacade.logout(token);
+        return ResponseEntity.noContent().build();
     }
 }
