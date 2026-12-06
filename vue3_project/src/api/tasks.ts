@@ -1,8 +1,36 @@
 import axios from "axios";
+import { getToken, clearSession } from '../auth/token'
 
-const http = axios.create({
+export const http = axios.create({
     baseURL: '/api',
     timeout: 5000,
+})
+
+// 请求拦截器:本地有token则自动携带 Authorization 头
+http.interceptors.request.use((config) => {
+    const token = getToken()
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+})
+
+// 响应拦截器：业务请求 401 清会话踢回登录页；登录接口自身 401 抛回页面展示错误信息
+// 预登记坑：/auth/login 的 401 绝不能触发跳转，否则错误提示被吞且可能循环重定向
+http.interceptors.response.use((response) => {
+    return response
+}, (error) => {
+    const status = error?.response?.status
+    const url: string = error?.config?.url ?? ''
+    if (status === 401 && !url.includes('/auth/login')) {
+        // 清会话踢回登录页
+        clearSession()
+        // hash 模式下改 hash 即触发路由跳转；不 import router，避免 api→router→页面→api 循环依赖
+        window.location.href = '#/login'
+    } else {
+        // 其他错误信息展示
+        return Promise.reject(error)
+    }
 })
 
 export interface Task {
