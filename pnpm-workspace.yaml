@@ -1,0 +1,5 @@
+packages:
+  - vue3_project
+  - vue3_components
+allowBuilds:
+  '@parcel/watcher': false
