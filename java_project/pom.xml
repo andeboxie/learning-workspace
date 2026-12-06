@@ -42,6 +42,12 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 登录会话组件：本地仓库安装的 auth-core，签发/校验 Opaque Token 会话 -->
+        <dependency>
+            <groupId>com.linguangang.components</groupId>
+            <artifactId>auth-core</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 
     <build>
