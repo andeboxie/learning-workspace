@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.linguangang.components.auth.core.AuthFacade;
 import com.linguangang.components.auth.core.LoginResult;
-import com.linguangang.project.dto.LoginRequest;
+import com.linguangang.components.auth.core.LoginRequest;
+import com.linguangang.project.dto.LoginRequestDto;
 import com.linguangang.project.dto.LoginResponse;
 
 /**
@@ -28,9 +29,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequestDto request) {
         // 与组件库的 LoginRequest 同名不同类：HTTP 契约与组件契约隔离，转换在此显式完成
-        com.linguangang.components.auth.core.LoginRequest coreRequest = new com.linguangang.components.auth.core.LoginRequest(
+        LoginRequest coreRequest = new LoginRequest(
                 Map.of("username", String.valueOf(request.username()),
                         "password", String.valueOf(request.password())),
                 request.deviceType() == null ? "web" : request.deviceType());
