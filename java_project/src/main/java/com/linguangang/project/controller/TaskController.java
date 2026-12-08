@@ -17,25 +17,28 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.linguangang.project.model.Task;
 import com.linguangang.project.repository.TaskRepository;
+import com.linguangang.project.service.TaskListCacheService;
 
 @RestController
 @RequestMapping("/api")
 public class TaskController {
     private final TaskRepository taskRepository;
+    private final TaskListCacheService taskListCacheService;
 
-    public TaskController(TaskRepository taskRepository) {
+    public TaskController(TaskRepository taskRepository, TaskListCacheService taskListCacheService) {
         this.taskRepository = taskRepository;
+        this.taskListCacheService = taskListCacheService;
     }
 
     @GetMapping("/tasks")
     public ResponseEntity<List<Task>> findAll(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(taskRepository.findPage(page, size));
+        return ResponseEntity.ok(taskListCacheService.findPage(page, size));
     }
 
     @GetMapping("/tasks/page")
     public ResponseEntity<List<Task>> findPage(@RequestParam int page, @RequestParam int size) {
-        return ResponseEntity.ok(taskRepository.findPage(page, size));
+        return ResponseEntity.ok(taskListCacheService.findPage(page, size));
     }
 
     @GetMapping("/tasks/count")
@@ -48,7 +51,9 @@ public class TaskController {
         if (task.title() == null || task.title().isBlank() || task.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
-        return ResponseEntity.ok(taskRepository.insert(task));
+        Long id = taskRepository.insert(task);
+        taskListCacheService.evictList();
+        return ResponseEntity.ok(id);
     }
 
     @PutMapping("/tasks/{id}")
@@ -61,12 +66,14 @@ public class TaskController {
             return ResponseEntity.notFound().build();
         }
         taskRepository.update(id, task);
+        taskListCacheService.evictList();
         return ResponseEntity.ok(taskRepository.findById(id));
     }
 
     @DeleteMapping("/tasks/{id}")
     public ResponseEntity<Map<String, Boolean>> deleteTask(@PathVariable Long id) {
         boolean deleted = taskRepository.deleteById(id);
+        taskListCacheService.evictList();
         return ResponseEntity.ok(Collections.singletonMap("deleted", deleted));
     }
 
