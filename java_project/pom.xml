@@ -36,6 +36,11 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Redis 客户端：缓存任务列表（12-08），底层 Lettuce 连接 Memurai(6379) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
         <!-- 测试能力：仅测试范围生效，不打进运行包 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
