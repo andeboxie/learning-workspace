@@ -16,6 +16,20 @@ public class MemoryAuthenticator implements Authenticator {
             "admin", "admin123",
             "user", "user123");
 
+    /**
+     * 用户名到数字 id 的映射：task 表 user_id 是数字，与存量数据保持一致（admin=1）
+     */
+    private final Map<String, Long> numericIds = Map.of(
+            "admin", 1L,
+            "user", 2L);
+
+    /**
+     * 按会话 userId（即用户名）查数字 id，查不到返回 null
+     */
+    public Long numericIdOf(String userId) {
+        return numericIds.get(userId);
+    }
+
     @Override
     public Authentication authenticate(LoginRequest request) {
         String username = String.valueOf(request.credentials().get("username"));

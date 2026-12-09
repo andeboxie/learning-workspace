@@ -4,6 +4,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +17,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.linguangang.components.auth.core.SessionInfo;
+import com.linguangang.project.auth.AuthInterceptor;
+import com.linguangang.project.auth.MemoryAuthenticator;
+import com.linguangang.project.dto.CreateTaskRequest;
 import com.linguangang.project.model.Task;
 import com.linguangang.project.repository.TaskRepository;
 import com.linguangang.project.service.TaskListCacheService;
@@ -24,10 +30,13 @@ import com.linguangang.project.service.TaskListCacheService;
 public class TaskController {
     private final TaskRepository taskRepository;
     private final TaskListCacheService taskListCacheService;
+    private final MemoryAuthenticator memoryAuthenticator;
 
-    public TaskController(TaskRepository taskRepository, TaskListCacheService taskListCacheService) {
+    public TaskController(TaskRepository taskRepository, TaskListCacheService taskListCacheService,
+            MemoryAuthenticator memoryAuthenticator) {
         this.taskRepository = taskRepository;
         this.taskListCacheService = taskListCacheService;
+        this.memoryAuthenticator = memoryAuthenticator;
     }
 
     @GetMapping("/tasks")
@@ -46,11 +55,21 @@ public class TaskController {
         return ResponseEntity.ok(taskRepository.count());
     }
 
+    /**
+     * 创建任务：属主 userId 取自会话（authSession），不信任请求体声明；status 缺省 0
+     */
     @PostMapping("/tasks")
-    public ResponseEntity<Long> createTask(@RequestBody Task task) {
-        if (task.title() == null || task.title().isBlank() || task.title().length() > 128) {
+    public ResponseEntity<Long> createTask(@RequestBody CreateTaskRequest request, HttpServletRequest httpRequest) {
+        if (request.title() == null || request.title().isBlank() || request.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
+        SessionInfo session = (SessionInfo) httpRequest.getAttribute(AuthInterceptor.ATTR_SESSION);
+        Long userId = memoryAuthenticator.numericIdOf(session.userId());
+        if (userId == null) {
+            throw new IllegalArgumentException("会话用户不在用户注册表中: " + session.userId());
+        }
+        int status = request.status() == null ? 0 : request.status();
+        Task task = new Task(null, userId, request.title(), status, null, null, request.description());
         Long id = taskRepository.insert(task);
         taskListCacheService.evictList();
         return ResponseEntity.ok(id);

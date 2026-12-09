@@ -52,7 +52,6 @@ export function fetchCount(): Promise<number> {
 }
 
 export interface TaskPayload {
-    userId: number
     title: string
     status: number
     description: string | null
