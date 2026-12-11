@@ -43,12 +43,20 @@ export interface Task {
     description: string | null
 }
 
+// 统一返回体：后端成功响应包裹为 {code, message, data, timestamp}，错误体仍是 {message, code, timestamp}
+export interface ApiResponse<T> {
+    code: number
+    message: string
+    data: T
+    timestamp: string
+}
+
 export function fetchTasks(page: number, size: number): Promise<Task[]> {
-    return http.get<Task[]>('/tasks', { params: { page, size } }).then((res) => res.data)
+    return http.get<ApiResponse<Task[]>>('/tasks', { params: { page, size } }).then((res) => res.data.data)
 }
 
 export function fetchCount(): Promise<number> {
-    return http.get<number>('/tasks/count').then((res) => res.data)
+    return http.get<ApiResponse<number>>('/tasks/count').then((res) => res.data.data)
 }
 
 export interface TaskPayload {
@@ -58,13 +66,13 @@ export interface TaskPayload {
 }
 
 export function fetchTaskById(id: number | string): Promise<Task> {
-    return http.get<Task>(`/tasks/${id}`).then((res) => res.data)
+    return http.get<ApiResponse<Task>>(`/tasks/${id}`).then((res) => res.data.data)
 }
 
 export function createTask(payload: TaskPayload): Promise<number> {
-    return http.post<number>('/tasks', payload).then((res) => res.data)
+    return http.post<ApiResponse<number>>('/tasks', payload).then((res) => res.data.data)
 }
 
 export function updateTask(id: number | string, payload: TaskPayload): Promise<Task> {
-    return http.put<Task>(`/tasks/${id}`, payload).then((res) => res.data)
+    return http.put<ApiResponse<Task>>(`/tasks/${id}`, payload).then((res) => res.data.data)
 }

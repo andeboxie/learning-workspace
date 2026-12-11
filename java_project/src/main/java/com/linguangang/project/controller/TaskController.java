@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.linguangang.components.auth.core.SessionInfo;
 import com.linguangang.project.auth.AuthInterceptor;
 import com.linguangang.project.auth.MemoryAuthenticator;
+import com.linguangang.project.dto.ApiResponse;
 import com.linguangang.project.dto.CreateTaskRequest;
 import com.linguangang.project.model.Task;
 import com.linguangang.project.repository.TaskRepository;
@@ -40,26 +41,26 @@ public class TaskController {
     }
 
     @GetMapping("/tasks")
-    public ResponseEntity<List<Task>> findAll(@RequestParam(defaultValue = "1") int page,
+    public ResponseEntity<ApiResponse<List<Task>>> findAll(@RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(taskListCacheService.findPage(page, size));
+        return ResponseEntity.ok(ApiResponse.ok(taskListCacheService.findPage(page, size)));
     }
 
     @GetMapping("/tasks/page")
-    public ResponseEntity<List<Task>> findPage(@RequestParam int page, @RequestParam int size) {
-        return ResponseEntity.ok(taskListCacheService.findPage(page, size));
+    public ResponseEntity<ApiResponse<List<Task>>> findPage(@RequestParam int page, @RequestParam int size) {
+        return ResponseEntity.ok(ApiResponse.ok(taskListCacheService.findPage(page, size)));
     }
 
     @GetMapping("/tasks/count")
-    public ResponseEntity<Integer> count() {
-        return ResponseEntity.ok(taskRepository.count());
+    public ResponseEntity<ApiResponse<Integer>> count() {
+        return ResponseEntity.ok(ApiResponse.ok(taskRepository.count()));
     }
 
     /**
      * 创建任务：属主 userId 取自会话（authSession），不信任请求体声明；status 缺省 0
      */
     @PostMapping("/tasks")
-    public ResponseEntity<Long> createTask(@RequestBody CreateTaskRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<ApiResponse<Long>> createTask(@RequestBody CreateTaskRequest request, HttpServletRequest httpRequest) {
         if (request.title() == null || request.title().isBlank() || request.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
@@ -72,11 +73,11 @@ public class TaskController {
         Task task = new Task(null, userId, request.title(), status, null, null, request.description());
         Long id = taskRepository.insert(task);
         taskListCacheService.evictList();
-        return ResponseEntity.ok(id);
+        return ResponseEntity.ok(ApiResponse.ok(id));
     }
 
     @PutMapping("/tasks/{id}")
-    public ResponseEntity<Task> updateTask(@PathVariable Long id, @RequestBody Task task) {
+    public ResponseEntity<ApiResponse<Task>> updateTask(@PathVariable Long id, @RequestBody Task task) {
         if (task.title() == null || task.title().isBlank() || task.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
@@ -86,18 +87,18 @@ public class TaskController {
         }
         taskRepository.update(id, task);
         taskListCacheService.evictList();
-        return ResponseEntity.ok(taskRepository.findById(id));
+        return ResponseEntity.ok(ApiResponse.ok(taskRepository.findById(id)));
     }
 
     @DeleteMapping("/tasks/{id}")
-    public ResponseEntity<Map<String, Boolean>> deleteTask(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> deleteTask(@PathVariable Long id) {
         boolean deleted = taskRepository.deleteById(id);
         taskListCacheService.evictList();
-        return ResponseEntity.ok(Collections.singletonMap("deleted", deleted));
+        return ResponseEntity.ok(ApiResponse.ok(Collections.singletonMap("deleted", deleted)));
     }
 
     @GetMapping("/tasks/{id}")
-    public Task findById(@PathVariable Long id) {
-        return taskRepository.findById(id);
+    public ApiResponse<Task> findById(@PathVariable Long id) {
+        return ApiResponse.ok(taskRepository.findById(id));
     }
 }
