@@ -2,13 +2,14 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { login } from '../api/auth'
-import { saveSession } from '../auth/token'
+import { useAuthStore } from '../stores/auth'
 import Form from '@ui/components/form/Form.vue'
 import FormItem from '@ui/components/form/FormItem.vue'
 import Input from '@ui/components/input/Input.vue'
 import Button from '@ui/components/button/Button.vue'
 
 const router = useRouter()
+const authStore = useAuthStore()
 
 // 表单本地状态：username 预填默认账号，便于验收
 type LoginFormState = {
@@ -36,7 +37,7 @@ async function submit() {
   errorMsg.value = ''
   try {
     const session = await login({ username: form.value.username, password: form.value.password })
-    saveSession(session)
+    authStore.setSession(session)
     router.push('/tasks')
   } catch (err) {
     // 登录接口 401 不触发拦截器跳转（响应拦截器已排除），错误直接抛到这里展示

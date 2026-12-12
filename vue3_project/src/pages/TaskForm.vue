@@ -14,14 +14,14 @@ const router = useRouter()
 
 // 表单本地状态：description 用 string 绑定 Textarea，提交时再转 null 对齐后端
 // 用 type 而非 interface，保证可赋值给 Form 要求的 Record<string, unknown>
+// 不含 userId：后端 CreateTaskRequest 不收该字段，属主由会话决定，前端数字 id 不可知只能伪造（12-09 信任链结论）
 type TaskFormState = {
-  userId: number
   title: string
   status: number
   description: string
 }
 
-const form = ref<TaskFormState>({ userId: 1, title: '', status: 1, description: '' })
+const form = ref<TaskFormState>({ title: '', status: 1, description: '' })
 
 // 校验规则按字段名注册在 Form 上（组件库设计：Form 统一持有规则注册表）
 const formRules = {
@@ -35,7 +35,7 @@ async function loadTask() {
   const id = route.params.id
   if (!id) {
     editId.value = null
-    form.value = { userId: 1, title: '', status: 1, description: '' }
+    form.value = { title: '', status: 1, description: '' }
     errorMsg.value = ''
     return
   }
@@ -46,7 +46,7 @@ async function loadTask() {
       return
     }
     editId.value = data.id
-    form.value = { userId: data.userId, title: data.title, status: data.status, description: data.description ?? '' }
+    form.value = { title: data.title, status: data.status, description: data.description ?? '' }
   } catch {
     errorMsg.value = '加载任务失败，请确认后端服务已启动'
   }

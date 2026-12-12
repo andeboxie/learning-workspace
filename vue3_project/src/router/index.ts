@@ -1,7 +1,7 @@
 
 import { createRouter, createWebHashHistory } from 'vue-router'
 import TaskList from '../pages/TaskList.vue'
-import { hasToken } from '../auth/token'
+import { useAuthStore } from '../stores/auth'
 
 const router = createRouter({
     history: createWebHashHistory(),
@@ -16,7 +16,7 @@ const router = createRouter({
 // 全局守卫：未登录只允许去登录页；已登录访问登录页回任务列表
 // 免检名单即 /login 自身（结构性放行，对应后端 excludePathPatterns 同款坑）
 router.beforeEach((to) => {
-    const loggedIn = hasToken()
+    const loggedIn = useAuthStore().isLoggedIn
     if (!loggedIn && to.path !== '/login') {
         return '/login'
     }

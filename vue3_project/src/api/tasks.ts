@@ -1,5 +1,6 @@
 import axios from "axios";
-import { getToken, clearSession } from '../auth/token'
+import { getToken } from '../auth/token'
+import { useAuthStore } from '../stores/auth'
 
 export const http = axios.create({
     baseURL: '/api',
@@ -23,8 +24,9 @@ http.interceptors.response.use((response) => {
     const status = error?.response?.status
     const url: string = error?.config?.url ?? ''
     if (status === 401 && !url.includes('/auth/login')) {
-        // 清会话踢回登录页
-        clearSession()
+        // 经 store 清会话（内存+存储同步），只清 localStorage 会留下幽灵登录态：
+        // 守卫读 store 仍视为已登录，会把用户弹回 /tasks
+        useAuthStore().clear()
         // hash 模式下改 hash 即触发路由跳转；不 import router，避免 api→router→页面→api 循环依赖
         window.location.href = '#/login'
     } else {
