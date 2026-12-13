@@ -1,7 +1,9 @@
 package com.linguangang.project.config;
 
 import java.time.Clock;
+import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,12 +33,13 @@ public class AuthConfig {
     }
 
     @Bean
-    public AuthFacade authFacade(TokenStore tokenStore, Authenticator authenticator) {
+    public AuthFacade authFacade(TokenStore tokenStore, Authenticator authenticator,
+            @Value("${auth.ttl:30m}") Duration ttl) {
         return new DefaultAuthFacade(
                 tokenStore,
                 new SecureRandomTokenGenerator(),
                 authenticator,
-                AuthProperties.ofDefault(),
+                new AuthProperties(ttl),
                 Clock.systemUTC());
     }
 }

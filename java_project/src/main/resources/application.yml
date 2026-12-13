@@ -1,5 +1,8 @@
 server:
   port: 8080
+auth:
+  # 会话 TTL（滑动续期基准）：支持 30m/5s/PT30M 格式；联调过期场景时临时改短，验完改回
+  ttl: 30m
 spring:
   application:
     name: java_project
