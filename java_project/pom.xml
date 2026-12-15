@@ -41,6 +41,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
+        <!-- RabbitMQ 客户端：操作日志消息投递（12-15），底层 AMQP 连接 Docker(5672) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
         <!-- 测试能力：仅测试范围生效，不打进运行包 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

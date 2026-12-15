@@ -24,6 +24,7 @@ import com.linguangang.project.dto.ApiResponse;
 import com.linguangang.project.dto.CreateTaskRequest;
 import com.linguangang.project.model.Task;
 import com.linguangang.project.repository.TaskRepository;
+import com.linguangang.project.service.OperationLogPublisher;
 import com.linguangang.project.service.TaskListCacheService;
 
 @RestController
@@ -32,12 +33,14 @@ public class TaskController {
     private final TaskRepository taskRepository;
     private final TaskListCacheService taskListCacheService;
     private final MemoryAuthenticator memoryAuthenticator;
+    private final OperationLogPublisher operationLogPublisher;
 
     public TaskController(TaskRepository taskRepository, TaskListCacheService taskListCacheService,
-            MemoryAuthenticator memoryAuthenticator) {
+            MemoryAuthenticator memoryAuthenticator, OperationLogPublisher operationLogPublisher) {
         this.taskRepository = taskRepository;
         this.taskListCacheService = taskListCacheService;
         this.memoryAuthenticator = memoryAuthenticator;
+        this.operationLogPublisher = operationLogPublisher;
     }
 
     @GetMapping("/tasks")
@@ -73,11 +76,13 @@ public class TaskController {
         Task task = new Task(null, userId, request.title(), status, null, null, request.description());
         Long id = taskRepository.insert(task);
         taskListCacheService.evictList();
+        operationLogPublisher.publish("CREATE", id, userId, request.title());
         return ResponseEntity.ok(ApiResponse.ok(id));
     }
 
     @PutMapping("/tasks/{id}")
-    public ResponseEntity<ApiResponse<Task>> updateTask(@PathVariable Long id, @RequestBody Task task) {
+    public ResponseEntity<ApiResponse<Task>> updateTask(@PathVariable Long id, @RequestBody Task task,
+            HttpServletRequest httpRequest) {
         if (task.title() == null || task.title().isBlank() || task.title().length() > 128) {
             throw new IllegalArgumentException("title 必填且不超过128字符");
         }
@@ -87,18 +92,31 @@ public class TaskController {
         }
         taskRepository.update(id, task);
         taskListCacheService.evictList();
+        operationLogPublisher.publish("UPDATE", id, currentOperatorId(httpRequest), task.title());
         return ResponseEntity.ok(ApiResponse.ok(taskRepository.findById(id)));
     }
 
     @DeleteMapping("/tasks/{id}")
-    public ResponseEntity<ApiResponse<Map<String, Boolean>>> deleteTask(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> deleteTask(@PathVariable Long id,
+            HttpServletRequest httpRequest) {
         boolean deleted = taskRepository.deleteById(id);
         taskListCacheService.evictList();
+        if (deleted) {
+            operationLogPublisher.publish("DELETE", id, currentOperatorId(httpRequest), "任务已删除");
+        }
         return ResponseEntity.ok(ApiResponse.ok(Collections.singletonMap("deleted", deleted)));
     }
 
     @GetMapping("/tasks/{id}")
     public ApiResponse<Task> findById(@PathVariable Long id) {
         return ApiResponse.ok(taskRepository.findById(id));
+    }
+
+    /**
+     * 从会话解析当前操作人数字 id；映射缺失时返回 null，消息字段允许为空
+     */
+    private Long currentOperatorId(HttpServletRequest httpRequest) {
+        SessionInfo session = (SessionInfo) httpRequest.getAttribute(AuthInterceptor.ATTR_SESSION);
+        return memoryAuthenticator.numericIdOf(session.userId());
     }
 }
