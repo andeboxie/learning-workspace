@@ -15,8 +15,22 @@ spring:
     port: 5672
     username: guest
     password: guest
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2.0
+          max-interval: 10000
+        default-requeue-rejected: false
   datasource:
     url: jdbc:mysql://localhost:3306/task_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+app:
+  mq:
+    # 模拟消费失败开关：true 时消费者抛异常，用于验证重试与死信队列；正常运行保持 false
+    simulate-fail: false
