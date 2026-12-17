@@ -30,6 +30,28 @@ spring:
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
 
+# xxl-job 执行器配置（12-17）：注册到 Docker 部署的调度中心
+xxl:
+  job:
+    # 调度中心地址：admin 容器映射到宿主机 8081（避开 java_project 自己的 8080）
+    admin:
+      addresses: http://127.0.0.1:8081/xxl-job-admin
+    # 执行器通讯 TOKEN，需与调度中心配置保持一致
+    accessToken: default_token
+    executor:
+      # 执行器 AppName，调度中心"执行器管理"新增时必须填这个值
+      appname: task-app
+      # 执行器注册地址，为空时自动用 IP:PORT 注册
+      address:
+      # 执行器 IP，为空表示自动获取
+      ip:
+      # 执行器端口：调度中心通过此端口回调执行器触发任务
+      port: 9999
+      # 执行器日志存储路径（Windows 用相对路径，避免 /data 目录不可写）
+      logpath: ./logs/xxl-job/jobhandler
+      # 日志保存天数，>=3 才生效，-1 关闭自动清理
+      logretentiondays: 30
+
 app:
   mq:
     # 模拟消费失败开关：true 时消费者抛异常，用于验证重试与死信队列；正常运行保持 false
