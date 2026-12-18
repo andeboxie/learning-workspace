@@ -7,6 +7,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import com.linguangang.project.service.TaskStatsNotifyPublisher;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -25,9 +27,11 @@ public class TaskDailyStatsJob {
     private static final Logger log = LoggerFactory.getLogger(TaskDailyStatsJob.class);
 
     private final JdbcTemplate jdbcTemplate;
+    private final TaskStatsNotifyPublisher notifyPublisher;
 
-    public TaskDailyStatsJob(JdbcTemplate jdbcTemplate) {
+    public TaskDailyStatsJob(JdbcTemplate jdbcTemplate, TaskStatsNotifyPublisher notifyPublisher) {
         this.jdbcTemplate = jdbcTemplate;
+        this.notifyPublisher = notifyPublisher;
     }
 
     @XxlJob("taskDailyStatsJob")
@@ -47,6 +51,14 @@ public class TaskDailyStatsJob {
             // 双通道：XxlJobHelper.log 进调度中心执行日志，log.info 进应用控制台
             XxlJobHelper.log(msg);
             log.info("[taskDailyStatsJob] {}", msg);
+            // 12-18 结合场景：统计结果通过 MQ 异步分发给下游（通知/快照），
+            // 发消息失败只告警不影响统计任务本身的成功状态（失败隔离）
+            try {
+                notifyPublisher.publish(totalTaskCount, addTaskCount, completeTaskCount, incompleteTaskCount, date);
+            } catch (Exception ex) {
+                log.warn("[taskDailyStatsJob] 统计通知投递失败（不影响统计结果）: {}", ex.getMessage());
+                XxlJobHelper.log("统计通知投递失败（不影响统计结果）: {}", ex.getMessage());
+            }
             XxlJobHelper.handleSuccess();
         } catch (Exception e) {
             XxlJobHelper.log("taskDailyStatsJob error: {}", e.getMessage());

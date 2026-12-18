@@ -41,6 +41,15 @@ public class RabbitMqConfig {
     /** 死信路由键 */
     public static final String DLQ_ROUTING_KEY = "task.log.dlq";
 
+    /** 通知交换机（12-18 结合场景）：统计完成后由定时任务投递统计通知 */
+    public static final String NOTIFY_EXCHANGE = "task.notify.exchange";
+
+    /** 通知队列（12-18）：消费者监听此队列处理统计通知 */
+    public static final String NOTIFY_QUEUE = "task.notify.queue";
+
+    /** 通知路由键 */
+    public static final String NOTIFY_ROUTING_KEY = "task.stats";
+
     @Bean
     public Queue taskLogQueue() {
         // durable：Broker 重启后队列仍在
@@ -86,5 +95,22 @@ public class RabbitMqConfig {
     @Bean
     public MessageRecoverer republishMessageRecoverer(RabbitTemplate rabbitTemplate) {
         return new RepublishMessageRecoverer(rabbitTemplate, DLX, DLQ_ROUTING_KEY);
+    }
+
+    // —— 12-18 结合场景：统计通知拓扑（与 task.log 链路独立，互不影响）——
+
+    @Bean
+    public Queue taskNotifyQueue() {
+        return QueueBuilder.durable(NOTIFY_QUEUE).build();
+    }
+
+    @Bean
+    public DirectExchange taskNotifyExchange() {
+        return ExchangeBuilder.directExchange(NOTIFY_EXCHANGE).durable(true).build();
+    }
+
+    @Bean
+    public Binding taskNotifyBinding() {
+        return BindingBuilder.bind(taskNotifyQueue()).to(taskNotifyExchange()).with(NOTIFY_ROUTING_KEY);
     }
 }
