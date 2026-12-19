@@ -29,6 +29,7 @@ async function onLogout() {
   <nav class="nav">
     <router-link to="/tasks">任务列表</router-link>
     <router-link to="/tasks/new">新增任务</router-link>
+    <router-link to="/operation-logs">操作日志</router-link>
     <template v-if="loggedIn">
       <button class="logout-btn" @click="onLogout">登出</button>
     </template>
