@@ -1,0 +1,37 @@
+# 12-20：中间件编排。Redis 与 MySQL 保持本机原生（已运行、有数据，不迁移）。
+# 一键拉起：docker compose up -d   （需先启动 Docker Desktop）
+# 服务：
+#   rabbitmq        5672(AMQP) / 15672(管理台 guest/guest)
+#   xxl-job-admin   8081->8080，连本机 MySQL 的 xxl_job 库（host.docker.internal）
+# 注意：admin 镜像不含 curl/wget，无法在容器内做 HTTP healthcheck，
+#       admin 就绪性请用 docker logs + 浏览器访问 http://localhost:8081/xxl-job-admin 确认。
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      # rabbitmq-diagnostics 在 :3-management 镜像内可用，ping 返回 0 表示 broker 就绪
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s   # Erlang 启动较慢，给足宽限期
+
+  xxl-job-admin:
+    image: xuxueli/xxl-job-admin:3.0.0
+    container_name: xxl-job-admin
+    restart: unless-stopped
+    # admin 真正依赖的是本机 MySQL（原生，compose 管不到），故不写 depends_on；
+    # 就绪性靠日志确认，详见文件头注释。
+    ports:
+      - "8081:8080"
+    environment:
+      PARAMS: "--spring.datasource.url=jdbc:mysql://host.docker.internal:3306/xxl_job?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true --spring.datasource.username=root --spring.datasource.password=123456"
