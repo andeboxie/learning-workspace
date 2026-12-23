@@ -29,6 +29,9 @@ spring:
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+  elasticsearch:
+    # 12-22：ES 服务端在 Docker(9200)，开发环境关闭安全认证，用明文 HTTP 免鉴权
+    uris: http://localhost:9200
 
 # xxl-job 执行器配置（12-17）：注册到 Docker 部署的调度中心
 xxl:

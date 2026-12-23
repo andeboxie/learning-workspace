@@ -64,6 +64,11 @@
             <artifactId>xxl-job-core</artifactId>
             <version>3.0.0</version>
         </dependency>
+        <!-- Elasticsearch 客户端：任务搜索（12-22），Spring Data ES 连接 Docker(9200)，版本由 Boot 父 pom 管理 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
