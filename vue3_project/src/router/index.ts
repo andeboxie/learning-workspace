@@ -11,6 +11,7 @@ const router = createRouter({
         { path: '/tasks/new', name: 'task-create', component: () => import('../pages/TaskForm.vue') },
         { path: '/tasks/:id/edit', name: 'task-edit', component: () => import('../pages/TaskForm.vue') },
         { path: '/operation-logs', name: 'operation-log-list', component: () => import('../pages/OperationLogList.vue') },
+        { path: '/search', name: 'task-search', component: () => import('../pages/TaskSearch.vue') },
         { path: '/login', name: 'login', component: () => import('../pages/Login.vue') },
     ]
 })
