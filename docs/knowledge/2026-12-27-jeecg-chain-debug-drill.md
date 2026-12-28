@@ -151,3 +151,35 @@ ORDER BY sort_no;
 - **D1（12-28）**：闭卷默写三个场景的根因 + 验证 SQL（用 jeecg 真实表名），不看本文档。全对则场景一、二「出本」；错则保留。
 - **D3（12-30）**：打乱场景顺序，限时每题 10 分钟定位，重点检验表名是否还混。
 - **D7（01-03）**：换一个新场景（如「按钮不显示」「登录失败计数清不掉」），复用本文档的排查框架验证迁移能力。
+
+## 八、D1 复验记录（12-28）
+
+> 闭卷默写，不看本文档。结果与 12-27 演练答案逐字相同——说明文档纠正未真正吸收，记住的仍是原错误答案。
+
+### 判定汇总
+
+| 场景 | 判定 | 核心问题 | 是否出本 |
+|---|---|---|---|
+| 一 菜单只剩首页 | 未通过 | 表名混淆仍在（又写成 sys_role_menu/menu_id）+ 机制仍错 | 否，D3 必验 |
+| 二 total=0 | 部分通过 | 根因方向对，但「租户」仍被并列当嫌疑 | 否，D3 重点验 |
+| 三 首页 404 | 通过 | 根因、字段、修复全对，表名 sys_permission 用对 | 是，移出复验 |
+
+### 场景一未通过详情（重点纠正）
+
+- 默写的验证 SQL：`SELECT * FROM sys_role_menu WHERE role_id = ...` —— **表名 sys_role_menu、字段 menu_id 都是 RuoYi 的**，jeecg 实际为 `sys_role_permission` / `permission_id`。此 SQL 在 jeecg 库会直接「表不存在」，根因无法坐实。
+- 默写的机制：「UNION 查询未命中」——错误。UNION 命中了按钮行，真正问题是建树时按钮找不到父级（menu_type=0/1）变成孤儿被丢弃。「只剩首页」是兜底机制 `metaList.add(0, indexMenu)`（SysPermissionController.java:267-289）补的。
+- 正确验证 SQL 与修复见本文第二节，D3 前必须能默写。
+
+### 场景二未通过详情
+
+- 默写：「@PermissionData 自动追加了**租户或**数据权限过滤条件」——「租户」必须删除。`OPEN_SYSTEM_TENANT_CONTROL` 默认 false（MybatisPlusSaasConfig.java:48），未确认开关不得列入嫌疑。
+- 正确表述：@PermissionData 追加的数据权限规则（sys_permission_data_rule）命中 0 行，COUNT SQL 被过滤成 0。验证应明确「盯 COUNT 那条的 WHERE 子句」并查 sys_permission_data_rule 表。
+
+### 纠正动作（12-28 当天执行）
+
+将场景一正确验证 SQL 与第五节差异表手抄一遍（非复制粘贴），强制肌肉记忆。记忆口诀：**jeecg 用 permission 不用 menu，关联列带 permission_id**。
+
+### 出本结论
+
+- 场景三：出本（12-28 通过）。
+- 场景一、二：连续两次（12-27 演练 + 12-28 D1）未通过，保留错题本，D3（12-30）必须复验；若 D3 表名仍混，需更换记忆方式（如口诀贴显眼处）。
