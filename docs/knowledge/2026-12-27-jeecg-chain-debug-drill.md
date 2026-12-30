@@ -183,3 +183,48 @@ ORDER BY sort_no;
 
 - 场景三：出本（12-28 通过）。
 - 场景一、二：连续两次（12-27 演练 + 12-28 D1）未通过，保留错题本，D3（12-30）必须复验；若 D3 表名仍混，需更换记忆方式（如口诀贴显眼处）。
+
+## 九、D3 复验记录（12-30）
+
+> 考法：打乱顺序 + 换表述（场景二换成「用户管理 total=0 但 DB 有 86 条」，场景一换成「lisi 菜单只剩首页」），防止背答案。每题限时 10 分钟。
+
+### 总评趋势
+
+| 题 | D1（12-28） | D3（12-30） | 趋势 | 判定 |
+|---|---|---|---|---|
+| 一 total=0 | 方向对（@PermissionData 数据权限），但并列提了租户 | **根因直接定成「租户过滤错误」**，数据权限方向反而丢了 | 退步 | 不出本，留 D7 |
+| 二 菜单只剩首页 | 表名混 RuoYi + 机制错 | 表名**第三次**混 RuoYi + 机制仍错 | 原地踏步 | 不出本，留 D7 |
+
+连续三次（12-27 演练 / 12-28 D1 / 12-30 D3）同一错误复现——「看文档 / 看纠正文字」的方法对这两个点已失效，必须换记忆方法。
+
+### 第一题（total=0）未通过详情：退步了，根因跑偏
+
+- 默写：「@PermissionData 在**租户模式下**未正确配置租户 ID，SQL 追加了错误的租户过滤条件（tenant_id=0 或 null），查不到数据。」
+- 错误：`OPEN_SYSTEM_TENANT_CONTROL` 默认 false（MybatisPlusSaasConfig.java:48），此时 TenantLineInnerInterceptor **根本不注册、不追加任何 tenant_id 条件**，即使 sys_user 有 tenant_id 字段也不过滤。D1 时方向还是数据权限，D3 反而整个换成租户——退步。
+- 「检查请求是否携带正确租户标识」是死路：默认没开多租户，没有租户标识这回事。
+- 正确根因：当前用户角色在 sys_permission_data_rule 对 system/UserList 配了数据规则（如本部门及以下），但用户 org_code 为空或不匹配 → @PermissionData AOP 往 COUNT SQL 追加的数据范围条件命中 0 行 → total=0。与租户无关。
+- 正确验证：开 SQL 日志盯 COUNT 那条的 WHERE；查 sys_permission_data_rule 表（SQL 见本文第三节）。
+
+### 第二题（菜单只剩首页）未通过详情：表名混淆第三次复现
+
+- 默写：「查 `sys_role_menu` 表、查 `sys_menu` 表的 enabled 状态」——仍是 RuoYi 表名。
+- 错误：jeecg 是 `sys_role_permission` / `permission_id` / `sys_permission`。这条 SQL 放 jeecg 库直接「表不存在」，根因坐不实。第三次复现（12-27、12-28、12-30）。
+- 机制仍错：不是「关联条件有误只返回首页」，而是 UNION 命中了按钮行（menu_type=2），getPermissionJsonArray 按 parent_id 建树时按钮找不到父级（menu_type=0/1）→ 孤儿节点被丢弃 → menu 只剩兜底补的首页（SysPermissionController.java:267-289）。
+- 正确验证 SQL 与修复见本文第二节，必须能默写。
+
+### 换记忆方法（12-30 当天执行，强制肌肉记忆）
+
+连续三次错误说明「默读纠正」无效，改用手抄：
+
+1. 拿纸手抄下面两行，抄 3 遍：
+   - `jeecg：菜单表 = sys_permission，角色-菜单关联表 = sys_role_permission，列 = permission_id`
+   - `jeecg：OPEN_SYSTEM_TENANT_CONTROL 默认 false，租户不开启，total=0 先查数据权限不查租户`
+2. 抄完合上书默写一遍，对了才算数，错了重抄。
+
+原理：前三次都是「眼睛看了、脑子说懂了、手没动过」，输出时仍是旧答案。手写强制压进运动记忆。
+
+### 出本结论与 D7 预案
+
+- 第一题、第二题：连续三次未通过，不出本，保留错题本到 **D7（01-03）**。
+- 场景三：已出本（12-28），不再复验。
+- D7 考法：再换表述。若表名仍写成 sys_role_menu、第一题仍提租户 → **降级处理**：承认这两个点闭卷记不住，改为「允许查 overview.md 表名速查表作答」，不再强求闭卷（遵循项目记忆中「闭卷未通过可降级为辅助模式」的先例）。
